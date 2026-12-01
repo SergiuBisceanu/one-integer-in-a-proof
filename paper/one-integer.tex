@@ -1,0 +1,322 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,microtype,etoolbox,booktabs,tikz}
+\usepackage{geometry}
+\usepackage[unicode,hidelinks]{hyperref}
+\urlstyle{same}
+\makeatletter
+\patchcmd{\@maketitle}{\global\topskip42\p@\relax}{\global\topskip18\p@\relax}{}{}
+\makeatother
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\PP}{\mathcal P}
+\DeclareMathOperator{\lpf}{lpf}
+\newcommand{\Sipos}{Sipo\textcommabelow{s}}
+\renewcommand{\bibliofont}{\normalfont\small}
+\title{One integer in a proof of infinitely many primes}
+\author{Sergiu Alexandru B\^{\i}sceanu}
+\date{}
+% Short mathematical papers. Interior typography follows the public M390C
+% notes of Arun Debray (Spring 2016); marginal numerals recall the short
+% passages in Vakil's 2017 notes. Drawings and layout code are original.
+% Load after the document's font, theorem, geometry and link declarations.
+\RequirePackage[T1]{fontenc}
+\RequirePackage[sc]{mathpazo}
+\RequirePackage{geometry}
+\geometry{letterpaper,left=1in,right=1in,top=1in,bottom=.92in,
+          headheight=14pt,headsep=10pt,footskip=23pt}
+\RequirePackage{tikz}
+\RequirePackage{etoolbox}
+\definecolor{foliored}{RGB}{164,49,48}
+\definecolor{folioteal}{RGB}{0,101,113}
+\makeatletter
+\@ifpackageloaded{hyperref}{%
+  \hypersetup{colorlinks=true,linkcolor=foliored,citecolor=foliored,urlcolor=folioteal}%
+}{}
+% Keep section destinations, names and counters. On paper the first line of
+% a numbered passage carries a small locator in the far margin. The nearer
+% margin remains available for the principal-result mark.
+\let\folio@originalsection\section
+\newcommand{\folio@passagestart}{%
+  \par\addpenalty{\@secpenalty}\addvspace{1.5ex plus .35ex minus .25ex}}
+\newcommand{\folio@passagenumber}{%
+  \nointerlineskip\vbox to 0pt{%
+    \kern.12\baselineskip
+    \hbox{\llap{\normalfont\small\bfseries\color{black!72}\thesection.
+      \kern2.1em}}\vss}\nointerlineskip}
+\newcommand{\folio@passageend}{\nobreak\@afterindentfalse\@afterheading}
+\RenewDocumentCommand{\section}{s o m}{%
+  \IfBooleanTF{#1}{%
+    \ifboolexpr{test {\ifstrequal{#3}{References}}
+      or test {\ifstrequal{#3}{Bibliography}}
+      or test {\ifstrequal{#3}{\refname}}
+      or test {\ifstrequal{#3}{\bibname}}}
+      {\folio@originalsection*{#3}}
+      {\folio@passagestart
+       \@ifpackageloaded{hyperref}{\phantomsection}{}%
+       \addcontentsline{toc}{section}{#3}%
+       \def\@currentlabelname{#3}\folio@passageend}%
+  }{%
+    \folio@passagestart
+    \refstepcounter{section}%
+    \def\@currentlabelname{#3}%
+    \IfNoValueTF{#2}{\def\folio@tocname{#3}}{\def\folio@tocname{#2}}%
+    \addcontentsline{toc}{section}{\protect\numberline{\thesection}\folio@tocname}%
+    \folio@passagenumber\folio@passageend}%
+}
+% Bourbaki's traditional bare curved Z (Unicode U+2621, caution sign).
+% Here the author assigns it to a small number of principal results.
+\DeclareRobustCommand{\BourbakiBend}{%
+  \begin{tikzpicture}[x=.80em,y=.80em,baseline=.01em]
+    \draw[line width=.95pt,line cap=round,line join=round]
+      (.02,.96) -- (.60,.96)
+      .. controls (.89,.96) and (.95,.77) .. (.73,.55)
+      -- (.31,.14) .. controls (.15,-.02) and (.24,-.17) .. (.48,-.17)
+      -- (.98,-.17);
+  \end{tikzpicture}}
+\newif\iffolio@principal
+\newcommand{\principalresult}{\global\folio@principaltrue}
+\newcommand{\folio@principalmark}{%
+  \iffolio@principal
+    \global\folio@principalfalse
+    \llap{\normalfont\BourbakiBend\hspace{.65em}}%
+  \fi}
+\@ifundefined{deferred@thm@head}{}{%
+  \let\folio@theoremhead\deferred@thm@head
+  \def\deferred@thm@head#1{\folio@theoremhead{\folio@principalmark#1}}}
+% A short paper needs only a folio, centered below the text on every page.
+\def\ps@folio{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\hfil\normalfont\footnotesize\thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\let\ps@plain\ps@folio
+\AtBeginDocument{\pagestyle{folio}}
+\AddToHook{cmd/maketitle/after}{\thispagestyle{folio}}
+\providecommand{\qedsymbol}{}
+\renewcommand{\qedsymbol}{\ensuremath{\square}}
+\setlength{\emergencystretch}{1.6em}
+\makeatother
+\hypersetup{pdftitle={One integer in a proof of infinitely many primes},
+  pdfauthor={Sergiu Alexandru Bîsceanu},pdfsubject={Proof comparison and the choice of a lemma realizer}}
+\begin{document}
+\begin{abstract}
+One lemma in a formal proof of the infinitude of primes chooses a term of an
+arithmetic progression. We let it take the same positive step \(k\) on every
+input. We characterize the finite lists of witnesses that one such \(k\) can
+produce. On any \(n\) distinct inputs the attainable profiles contain an
+isometric Hamming \(n\)-cube. On two distinct inputs the clique complex at distance
+\(\frac{1}{2}\) has first cohomology \(\prod_{m=1}^{\infty}\Z\). Given an
+upper bound on \(k\), one input identifies it exactly.
+\end{abstract}
+\maketitle
+\pagestyle{folio}
+\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000
+
+Give Furstenberg's proof the list of primes \(2,3\) and ask for a missing
+prime. Nikolaou's implementation takes the first integer after \(1\) in
+the progression \(1+6\Z\). It returns \(7\). Take the second step and it
+returns \(13\). Take the fourth and it returns \(5\), the least prime factor
+of \(25\). The proof term is identical in all three runs. How much freedom
+does that one integer buy?
+
+\section{One step on every input}
+Let \(A\) be a finite set of primes, \(P=\prod_{p\in A}p\), and take \(P=1\)
+when \(A\) is empty. Furstenberg's open set supplies the progression
+\(1+P\Z\). Each \(1+kP\), \(k\ge1\), is coprime to \(P\) \cite[\S3]{Conrad}.
+Write \(\lpf\) for the least prime factor. We compare implementations of
+one lemma, called its \emph{realizers}, whose outputs in this proof are
+\[
+                        w_k(P)=\lpf(1+kP).
+\]
+Nikolaou tested \(k=1,2\) \cite[\S6.3]{N}. Here \(k\) is one positive
+integer fixed before any input is run. All other lemma implementations are
+fixed. Baaz and coauthors had already recovered Euclid's argument from
+Furstenberg's proof by cut elimination \cite[\S5]{CERES}. Our question is
+which witnesses can occur together across several runs. On a panel of
+\(n\) inputs define the distance between two output lists by
+\[
+        d(u,v)=\frac{1}{n}\,\#\{i:u_i\ne v_i\}.
+\]
+This is a metric on the lists and a pseudometric on the implementations
+that produce them. Distinct implementations can have distance zero.
+
+Try the inputs \(P_1=1,P_2=2\). Can both outputs be \(3\)? The first
+requires \(k\equiv2\pmod3\), the second \(k\equiv1\pmod3\).
+That conflict is the whole obstruction once smaller prime factors are included.
+
+\principalresult
+\begin{theorem}\label{crt}
+Let \(P_1,\ldots,P_n\) be positive integers, \(n\ge1\), and prescribe primes
+\(q_i\nmid P_i\). A single positive \(k\) satisfies \(w_k(P_i)=q_i\) for
+all \(i\) if and only if, for every \(i,j\) with \(q_i\le q_j\),
+\[
+                 P_i\equiv P_j\pmod {q_i}
+                    \quad\Longleftrightarrow\quad q_i=q_j .
+\]
+When it exists, \(k\) can be taken strictly below the product of the primes
+up to \(\max_i q_i\).
+\end{theorem}
+\begin{proof}
+If a prime \(p\) divides \(1+kP_i\), then \(k\) is invertible modulo \(p\).
+Thus \(p\) divides \(1+kP_j\) exactly when \(P_j\equiv P_i\pmod p\).
+For \(p=q_i\le q_j\), this divisibility is equivalent to \(q_j=q_i\).
+
+Conversely, for each requested prime \(p\), choose one index \(i\) with
+\(q_i=p\) and prescribe \(k\equiv-P_i^{-1}\pmod p\). Prescribe
+\(k\equiv0\pmod p\) at every unrequested prime up to \(\max_i q_i\).
+The Chinese remainder theorem gives one residue modulo their product,
+nonzero at every requested prime. Take its least nonnegative representative.
+Now \(q_j\) divides \(1+kP_j\). An unrequested smaller prime cannot divide
+it, and a requested smaller prime is excluded by the displayed criterion.
+\end{proof}
+
+\smallskip\noindent\emph{Formal verification.}
+The accompanying Lean~4 project checks the arithmetic, the Hamming
+embedding, the independent cohomology classes and the finite calculations
+in \S3. The graph description in \S2 uses the simplicial nerve theorem.
+
+\newpage
+\section{Fitting a panel and identifying the implementation}
+On the two inputs above, four constant steps give the following square.
+An edge changes just one of the returned primes.
+\begin{center}
+\begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{\qquad}c@{\qquad}c@{}}
+\toprule
+\(k\)&\(38\)&\(104\)&\(324\)&\(24\)\\
+\((w_k(1),w_k(2))\)&\((3,7)\)&\((3,11)\)&\((5,11)\)&\((5,7)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The same construction works for any \(n\) distinct inputs. Give each
+input \(P_i\) its own infinite set \(L_i\) of primes, with all sets
+disjoint and every prime larger than every \(P_j\). Choose any \(q_i\in L_i\).
+The \(q_i\) are distinct, and reducing the inputs modulo any \(q_i\) keeps
+them distinct. Theorem~\ref{crt} therefore realizes the entire product
+\(\prod_i L_i\) with its normalized Hamming distance. Two labels per input
+already give \(2^n\) different profiles.
+The constant encodes the choices. Its size can grow with the panel.
+
+For two distinct inputs, at distance threshold \(\frac{1}{2}\), this also
+describes what happens when \emph{all} constant steps are admitted. Identify
+equal output pairs, join pairs that agree in a coordinate, and fill every
+clique by a simplex. Every clique lies in a row or a column. The row and
+column simplices intersect in at most one vertex. By the nerve theorem
+\cite[Thm.~4.8]{Nerve} the complex is homotopy equivalent to the bipartite
+graph whose edges are the attainable pairs. It has countably many edges
+and contains the complete bipartite graph on \(L_1,L_2\). Its first integral
+homology is therefore free of countably infinite rank. Choosing a spanning
+forest identifies \(H^1\) with \(\prod_{m=1}^{\infty}\Z\). Subtract a
+vertex coboundary to make the cocycle vanish on the forest. Its values on
+the remaining edges are arbitrary and determine its class. This holds for
+every threshold \(\frac{1}{2}\le t<1\). Below \(\frac{1}{2}\) there are
+only vertices, and at \(1\) every finite set of vertices spans a simplex.
+
+One can see the cohomology directly. Fix two columns \(c,d\) and a base
+row \(b\) from these sets. On row \(r\ne b\) assign to each oriented edge
+the change in the indicator of column \(d\). Give every other edge value
+zero. The sum around every triangle vanishes. Around the rectangle
+\((r,c),(r,d),(b,d),(b,c)\) it is \(1\), and every other chosen row gives
+\(0\) on this rectangle. Thus the classes are independent even with all
+attainable pairs present. Every one of these loops comes from one proof term.
+
+\begin{proposition}\label{probe}
+Every output profile on a finite panel is shared by infinitely many positive
+steps. If \(1\le k\le B\) is known, one run determines \(k\).
+\end{proposition}
+\begin{proof}
+If \(Q\) is the largest observed answer, adding any multiple of
+\(M=\prod_{p\le Q,\;p\ {\rm prime}}p\) to \(k\) preserves all divisibility
+tests at primes up to \(Q\), hence every answer. For the second claim,
+use as input all primes at most \(B\), with product \(P\). The answer
+\(q=w_k(P)\) exceeds \(B\), and \(k\equiv-P^{-1}\pmod q\). Exactly one
+positive integer at most \(B\) has this residue because the run supplies
+one and two would differ by less than \(q\).
+\end{proof}
+For \(B=5\), run on \(P=30\). The five possible answers are
+\(31,61,7,11,151\), in order. An answer of \(7\) identifies step \(3\).
+This probe uses every prime up to \(B\) in its one input.
+
+Allowing the step to depend computably on \(P\) removes all cross-input
+constraints. To implement any supplied computable rule for a prime
+\(q\notin A\), factor \(P\) to recover \(A\) and put \(D=\prod_{p<q,\;p\ {\rm
+prime}}p\). Choose \(1\le t<q\) with \(PDt\equiv-1\pmod q\). Then
+\(k(P)=Dt\le(q-1)D\) gives least prime factor \(q\). If a larger progression
+point is needed, increase \(t\) by a multiple of \(q\). Here the desired
+output rule is supplied. In proof mining one asks what can be extracted
+from the derivation itself. \Sipos\ treats this question for
+parameter-dependent Herbrand disjunctions in arithmetic \cite{Sipos}.
+
+\newpage
+\section{Four proofs with a fixed interpretation}
+Now fix the realizers and change the proof. In Nikolaou's kernel data,
+\(E\) is Euclid, \(E^+\) expands one divisibility step, \(G\) is Goldbach's
+Fermat-number proof and \(F\) is Furstenberg. A fifth term has Euclid's
+normal form and duplicates its profile. For dependency sets \(C_x\) and
+normal-form tree sizes \(n_x\), Nikolaou measures
+\[
+ J(x,y)=1-\frac{|C_x\cap C_y|}{|C_x\cup C_y|},\qquad
+ S(x,y)=1-\frac{\min(n_x,n_y)}{\max(n_x,n_y)}.
+\]
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Pair & \(EE^+\)&\(EG\)&\(EF\)&\(E^+G\)&\(E^+F\)&\(GF\)\\
+\midrule
+\(J\)&\(\frac{1}{4}\)&\(\frac{4}{7}\)&\(\frac{2}{3}\)&\(\frac{14}{23}\)&\(\frac{20}{29}\)&\(\frac{22}{31}\)\\[4pt]
+\(S\)&\(\frac{43}{121}\)&\(\frac{4}{43}\)&\(\frac{8}{47}\)&\(\frac{35}{121}\)&\(\frac{27}{121}\)&\(\frac{4}{47}\)\\[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+The dependency counts \(13,15,17,23\) uniquely determine each intersection
+size from the reported rounded distance. The tree sizes are \(78,121,86,94\)
+\cite[Table~1 and Appendix~B]{N}.
+
+Join pairs with \(J\le r\) and \(S\le s\), and fill the cliques.
+On four vertices only a square without diagonals has nonzero \(H^1\)
+\cite[Ex.~4.5]{GM}. The two largest entries in each row share a vertex,
+so each row alone has zero \(H^1\) at every threshold. If the intersection
+is a square, each row must exclude a different diagonal and retain every
+other edge. Its omitted edge is then its unique maximum. Here those maxima
+are \(GF\) and \(EE^+\). Reading off the four remaining edges, we get
+\(H^1\cong\Z\) precisely on
+\[
+             \left[\frac{20}{29},\frac{22}{31}\right)
+              \times\left[\frac{35}{121},\frac{43}{121}\right).
+\]
+Every nonnegative weighted sum \(aJ+bS\) misses the square. For
+\(v_{xy}=(J(x,y),S(x,y))\), the table gives
+\(\frac{1}{2}(v_{EE^+}+v_{GF})<v_{E^+G}\) in both coordinates, so a
+diagonal enters by the time that side does. The chain
+\(v_{EG}<v_{EF}<v_{E^+F}\) rules out the other two choices of opposite
+diagonals. Separate cutoffs are equivalent to a weighted maximum.
+
+The practical test is to ask for a proof that returns Euclid's prime.
+On all \(1024\) subsets of the first ten primes, the default \(F\) agrees
+with \(E,E^+\). Goldbach disagrees on \(860\) inputs. The count compares
+\(\lpf(1+P)\) with the first absent prime in \(3,5,17,257\)
+\cite[\S\S3.3,6.1]{N}. Yet \(G\) is closer to \(E\) than \(F\) is in both
+structural coordinates. Any coordinatewise monotone threshold that retrieves
+\(F\) also retrieves \(G\). Inside the displayed rectangle, a third cutoff
+on witness disagreement keeps the square exactly when it reaches
+\(\frac{\max(860,j)}{1024}\), where \(F\) differs from \(E\) on \(j\) inputs.
+Every \(j\) occurs with input-dependent steps. Use step 2 on any \(j\)
+inputs and step 1 elsewhere. The two answers always differ since
+\(2(1+P)-(1+2P)=1\). We chose the structural coordinates after inspecting
+the tables. The square describes these four proof presentations.
+
+\smallskip\noindent\emph{Acknowledgement.} I used AI assistance for parts of the calculations, for checking the numerical comparisons against Nikolaou's data, and for the Lean formalization.
+
+\begin{thebibliography}{9}
+\bibitem{CERES} M. Baaz, S. Hetzl, A. Leitsch, C. Richter and H. Spohr,
+\href{https://doi.org/10.1016/j.tcs.2008.02.043}{CERES: An analysis of F\"urstenberg's proof of the infinity of primes}, \emph{Theoret. Comput. Sci.} 403 (2008), 160--175.
+\bibitem{Nerve} U. Bauer, M. Kerber, F. Roll and A. Rolle,
+\href{https://arxiv.org/abs/2203.03571}{A unified view on the functorial nerve theorem and its variations}, \emph{Expo. Math.} 41 (2023), 125503.
+\bibitem{Conrad} K. Conrad, \href{https://kconrad.math.uconn.edu/blurbs/ugradnumthy/primestopology.pdf}{The ``topological'' proof of the infinitude of primes}, expository note.
+\bibitem{GM} M. G\'omez and F. M\'emoli,
+\href{https://doi.org/10.1007/s00454-024-00634-0}{Curvature sets over persistence diagrams}, \emph{Discrete Comput. Geom.} 72 (2024), 91--180.
+\bibitem{N} N. Nikolaou, \href{https://arxiv.org/abs/2611.31811v1}{How far apart are two proofs? Measuring proof dissimilarity in a proof kernel and in Lean/Mathlib}, arXiv:2611.31811v1 (2026).
+\bibitem{Sipos} A. \Sipos, \href{https://doi.org/10.1007/s11225-022-09990-5}{On extracting variable Herbrand disjunctions}, \emph{Studia Logica} 110 (2022), 1115--1134.
+\end{thebibliography}
+\end{document}

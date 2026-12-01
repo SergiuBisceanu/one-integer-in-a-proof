@@ -28,6 +28,16 @@
 \geometry{letterpaper,left=1in,right=1in,top=1in,bottom=.92in,
           headheight=14pt,headsep=10pt,footskip=23pt}
 \RequirePackage{tikz}
+\tikzset{
+  note drawing/.style={x=1pt,y=1pt,line cap=round,line join=round,
+    font=\small,inner sep=2pt},
+  note edge/.style={draw=black!83,line width=.76pt},
+  note guide/.style={draw=black!48,line width=.5pt,densely dotted},
+  note point/.style={circle,draw=black!85,fill=black!85,minimum size=4.8pt,
+    inner sep=0pt,outer sep=0pt},
+  note open/.style={note point,fill=white},
+  note axis/.style={draw=black!63,line width=.55pt,->,>=stealth}
+}
 \RequirePackage{etoolbox}
 \definecolor{foliored}{RGB}{164,49,48}
 \definecolor{folioteal}{RGB}{0,101,113}
@@ -142,9 +152,27 @@ which witnesses can occur together across several runs. On a panel of
 This is a metric on the lists and a pseudometric on the implementations
 that produce them. Distinct implementations can have distance zero.
 
-Try the inputs \(P_1=1,P_2=2\). Can both outputs be \(3\)? The first
-requires \(k\equiv2\pmod3\), the second \(k\equiv1\pmod3\).
-That conflict is the whole obstruction once smaller prime factors are included.
+\smallskip\noindent
+\begin{minipage}[c]{.59\linewidth}
+Try \(P_1=1,P_2=2\). Can both outputs be \(3\)?
+A filled dot marks a residue for which \(3\mid 1+kP\).
+The two rows have no filled dot in the same column.
+The same obstruction can occur at any prime up to the desired answer.
+\end{minipage}\hfill
+\begin{minipage}[c]{.37\linewidth}\centering
+\begin{tikzpicture}[note drawing]
+  \node[anchor=east] at (-10,29) {\(k\bmod 3\)};
+  \foreach \v in {0,1,2} \node at ({24*\v},29) {\(\v\)};
+  \foreach \p in {1,2}{
+    \pgfmathsetmacro{\y}{14*(2-\p)}
+    \node[anchor=east] at (-10,\y) {\(P=\p\)};
+    \draw[note guide] (-3,\y)--(51,\y);
+    \foreach \x in {0,24,48} \node[note open] at (\x,\y) {};
+  }
+  \node[note point] at (48,14) {};
+  \node[note point] at (24,0) {};
+\end{tikzpicture}
+\end{minipage}\par
 
 \principalresult
 \begin{theorem}\label{crt}
@@ -179,15 +207,35 @@ in \S3. The graph description in \S2 uses the simplicial nerve theorem.
 
 \newpage
 \section{Fitting a panel and identifying the implementation}
-On the two inputs above, four constant steps give the following square.
-An edge changes just one of the returned primes.
+Four constant steps on \(P=1,2\) give the square on the left. Each side
+changes one witness. In the nerve on the right each pair joins its row
+to its column. The \(+1\) on the top arrow is computed below.
 \begin{center}
-\begin{tabular}{@{}c@{\qquad}c@{\qquad}c@{\qquad}c@{\qquad}c@{}}
-\toprule
-\(k\)&\(38\)&\(104\)&\(324\)&\(24\)\\
-\((w_k(1),w_k(2))\)&\((3,7)\)&\((3,11)\)&\((5,11)\)&\((5,7)\)\\
-\bottomrule
-\end{tabular}
+\begin{tikzpicture}[note drawing]
+  \coordinate (a) at (0,36); \coordinate (b) at (62,36);
+  \coordinate (c) at (62,0);  \coordinate (d) at (0,0);
+  \foreach \u/\v in {a/b,b/c,c/d,d/a}{
+    \draw[note edge] (\u)--(\v) coordinate[midway] (mid);
+    \draw[note edge,->,>=stealth] (\u)--(mid);
+  }
+  \node[above,text=black!78] at (31,37) {\(+1\)};
+  \foreach \v/\side/\pair/\step in {a/left/{3,7}/38,b/right/{3,11}/104,
+                                      c/right/{5,11}/324,d/left/{5,7}/24}{
+    \node[note point] at (\v) {};
+    \node[\side=3pt,align=center] at (\v)
+      {\((\pair)\)\\[-2pt]{\footnotesize \(k=\step\)}};
+  }
+  \begin{scope}[xshift=190pt,yshift=18pt]
+    \coordinate (r3) at (0,22); \coordinate (c11) at (39,0);
+    \coordinate (r5) at (0,-22); \coordinate (c7) at (-39,0);
+    \draw[note edge] (r3)--(c11)--(r5)--(c7)--cycle;
+    \foreach \v in {r3,r5,c7,c11} \node[note open] at (\v) {};
+    \node[above=1pt] at (r3) {row \(3\)};
+    \node[below=1pt] at (r5) {row \(5\)};
+    \node[left=2pt] at (c7) {col.\ \(7\)};
+    \node[right=2pt] at (c11) {col.\ \(11\)};
+  \end{scope}
+\end{tikzpicture}
 \end{center}
 The same construction works for any \(n\) distinct inputs. Give each
 input \(P_i\) its own infinite set \(L_i\) of primes, with all sets
@@ -216,7 +264,9 @@ only vertices, and at \(1\) every finite set of vertices spans a simplex.
 One can see the cohomology directly. Fix two columns \(c,d\) and a base
 row \(b\) from these sets. On row \(r\ne b\) assign to each oriented edge
 the change in the indicator of column \(d\). Give every other edge value
-zero. The sum around every triangle vanishes. Around the rectangle
+zero. The \(+1\) on the drawn square is the value for \(r=3,d=11\);
+its other three oriented edges have value zero. The sum around every
+triangle vanishes. Around the rectangle
 \((r,c),(r,d),(b,d),(b,c)\) it is \(1\), and every other chosen row gives
 \(0\) on this rectangle. Thus the classes are independent even with all
 attainable pairs present. Every one of these loops comes from one proof term.
@@ -259,32 +309,56 @@ normal-form tree sizes \(n_x\), Nikolaou measures
  J(x,y)=1-\frac{|C_x\cap C_y|}{|C_x\cup C_y|},\qquad
  S(x,y)=1-\frac{\min(n_x,n_y)}{\max(n_x,n_y)}.
 \]
-\begin{center}
-\begin{tabular}{@{}lcccccc@{}}
+\smallskip\noindent
+\begin{minipage}[c]{.52\linewidth}\centering
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}lcc@{\hspace{12pt}}lcc@{}}
 \toprule
-Pair & \(EE^+\)&\(EG\)&\(EF\)&\(E^+G\)&\(E^+F\)&\(GF\)\\
+Pair & \(J\) & \(S\) & Pair & \(J\) & \(S\)\\
 \midrule
-\(J\)&\(\frac{1}{4}\)&\(\frac{4}{7}\)&\(\frac{2}{3}\)&\(\frac{14}{23}\)&\(\frac{20}{29}\)&\(\frac{22}{31}\)\\[4pt]
-\(S\)&\(\frac{43}{121}\)&\(\frac{4}{43}\)&\(\frac{8}{47}\)&\(\frac{35}{121}\)&\(\frac{27}{121}\)&\(\frac{4}{47}\)\\[2pt]
+\(EE^+\)&\(\frac{1}{4}\)&\(\frac{43}{121}\)&\(E^+G\)&\(\frac{14}{23}\)&\(\frac{35}{121}\)\\[1pt]
+\(EG\)&\(\frac{4}{7}\)&\(\frac{4}{43}\)&\(E^+F\)&\(\frac{20}{29}\)&\(\frac{27}{121}\)\\[1pt]
+\(EF\)&\(\frac{2}{3}\)&\(\frac{8}{47}\)&\(GF\)&\(\frac{22}{31}\)&\(\frac{4}{47}\)\\[1pt]
 \bottomrule
 \end{tabular}
-\end{center}
+\end{minipage}\hfill
+\begin{minipage}[c]{.44\linewidth}\centering
+\begin{tikzpicture}[note drawing]
+  % Local window in the cutoff plane. Each axis is linear.
+  \draw[note axis] (-15,-10)--(91,-10) node[right] {\(r\)};
+  \draw[note axis] (-15,-10)--(-15,46) node[left] {\(s\)};
+  \fill[black!12] (0,0) rectangle (70,33);
+  \draw[note edge] (70,0)--(0,0)--(0,33);
+  \draw[draw=black!70,line width=.7pt,dash pattern=on 2.2pt off 2pt]
+    (0,33)--(70,33)--(70,0);
+  \foreach \x in {0,70} \draw[note guide] (\x,-10)--(\x,-2);
+  \foreach \y in {0,33} \draw[note guide] (-15,\y)--(-2,\y);
+  \node[below=2pt] at (0,-10) {\(\frac{20}{29}\)};
+  \node[below=2pt] at (70,-10) {\(\frac{22}{31}\)};
+  \node[left=2pt] at (-15,0) {\(\frac{35}{121}\)};
+  \node[left=2pt] at (-15,33) {\(\frac{43}{121}\)};
+  \node[note point] at (0,0) {};
+  \node[note open] at (0,33) {};
+  \node[note open] at (70,33) {};
+  \node[note open] at (70,0) {};
+  \node at (35,16.5) {\(H^1\cong\Z\)};
+\end{tikzpicture}
+\end{minipage}\par\smallskip
 The dependency counts \(13,15,17,23\) uniquely determine each intersection
 size from the reported rounded distance. The tree sizes are \(78,121,86,94\)
 \cite[Table~1 and Appendix~B]{N}.
 
 Join pairs with \(J\le r\) and \(S\le s\), and fill the cliques.
 On four vertices only a square without diagonals has nonzero \(H^1\)
-\cite[Ex.~4.5]{GM}. The two largest entries in each row share a vertex,
-so each row alone has zero \(H^1\) at every threshold. If the intersection
-is a square, each row must exclude a different diagonal and retain every
-other edge. Its omitted edge is then its unique maximum. Here those maxima
-are \(GF\) and \(EE^+\). Reading off the four remaining edges, we get
-\(H^1\cong\Z\) precisely on
-\[
-             \left[\frac{20}{29},\frac{22}{31}\right)
-              \times\left[\frac{35}{121},\frac{43}{121}\right).
-\]
+\cite[Ex.~4.5]{GM}. The two largest values of each distance occur on edges
+sharing a vertex, so either cutoff alone has zero \(H^1\) at every threshold.
+To leave a square, the two cutoffs must each exclude a different diagonal.
+These must be their respective maxima, \(GF\) and \(EE^+\).
+All four sides first appear at the filled corner. The square persists on
+\(\big[\frac{20}{29},\frac{22}{31}\big)\times
+  \big[\frac{35}{121},\frac{43}{121}\big)\).
+On the dashed right boundary \(GF\)
+enters, and on the dashed top boundary \(EE^+\) enters.
 Every nonnegative weighted sum \(aJ+bS\) misses the square. For
 \(v_{xy}=(J(x,y),S(x,y))\), the table gives
 \(\frac{1}{2}(v_{EE^+}+v_{GF})<v_{E^+G}\) in both coordinates, so a

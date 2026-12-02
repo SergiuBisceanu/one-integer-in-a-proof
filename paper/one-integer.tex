@@ -242,14 +242,12 @@ input \(P_i\) its own infinite set \(L_i\) of primes, with all sets
 disjoint and every prime larger than every \(P_j\). Choose any \(q_i\in L_i\).
 The \(q_i\) are distinct, and reducing the inputs modulo any \(q_i\) keeps
 them distinct. Theorem~\ref{crt} therefore realizes the entire product
-\(\prod_i L_i\) with its normalized Hamming distance. Two labels per input
-already give \(2^n\) different profiles.
-The constant encodes the choices. Its size can grow with the panel.
+\(\prod_i L_i\) with its normalized Hamming distance. Take just two primes from each \(L_i\). The resulting Hamming cube has
+\(2^n\) vertices, each requiring a different step \(k\).
 
-For two distinct inputs, at distance threshold \(\frac{1}{2}\), this also
-describes what happens when \emph{all} constant steps are admitted. Identify
-equal output pairs, join pairs that agree in a coordinate, and fill every
-clique by a simplex. Every clique lies in a row or a column. The row and
+Now take two distinct inputs and admit every step \(k\). At threshold
+\(\frac{1}{2}\) the vertices are the distinct output pairs. Two are joined
+when they agree in one coordinate. Fill each clique by a simplex. Every clique lies in a row or a column. The row and
 column simplices intersect in at most one vertex. By the nerve theorem
 \cite[Thm.~4.8]{Nerve} the complex is homotopy equivalent to the bipartite
 graph whose edges are the attainable pairs. It has countably many edges
@@ -268,8 +266,9 @@ zero. The \(+1\) on the drawn square is the value for \(r=3,d=11\);
 its other three oriented edges have value zero. The sum around every
 triangle vanishes. Around the rectangle
 \((r,c),(r,d),(b,d),(b,c)\) it is \(1\), and every other chosen row gives
-\(0\) on this rectangle. Thus the classes are independent even with all
-attainable pairs present. Every one of these loops comes from one proof term.
+\(0\) on this rectangle. These evaluations give independent classes in the full complex. The four
+vertices of each rectangle come from the same proof term with four
+different choices of \(k\).
 
 \begin{proposition}\label{probe}
 Every output profile on a finite panel is shared by infinitely many positive
@@ -288,14 +287,14 @@ For \(B=5\), run on \(P=30\). The five possible answers are
 \(31,61,7,11,151\), in order. An answer of \(7\) identifies step \(3\).
 This probe uses every prime up to \(B\) in its one input.
 
-Allowing the step to depend computably on \(P\) removes all cross-input
-constraints. To implement any supplied computable rule for a prime
-\(q\notin A\), factor \(P\) to recover \(A\) and put \(D=\prod_{p<q,\;p\ {\rm
+What if we let the step depend on the input? Given any computable rule
+that returns a prime \(q\notin A\), we can choose \(k(P)\) to reproduce
+its answer. Factor \(P\) to recover \(A\) and put \(D=\prod_{p<q,\;p\ {\rm
 prime}}p\). Choose \(1\le t<q\) with \(PDt\equiv-1\pmod q\). Then
 \(k(P)=Dt\le(q-1)D\) gives least prime factor \(q\). If a larger progression
-point is needed, increase \(t\) by a multiple of \(q\). Here the desired
-output rule is supplied. In proof mining one asks what can be extracted
-from the derivation itself. \Sipos\ treats this question for
+point is needed, increase \(t\) by a multiple of \(q\). This construction
+starts with the rule it is to reproduce. In proof mining one asks what rule can be
+extracted from the derivation. \Sipos\ treats this question for
 parameter-dependent Herbrand disjunctions in arithmetic \cite{Sipos}.
 
 \newpage
@@ -366,7 +365,7 @@ diagonal enters by the time that side does. The chain
 \(v_{EG}<v_{EF}<v_{E^+F}\) rules out the other two choices of opposite
 diagonals. Separate cutoffs are equivalent to a weighted maximum.
 
-The practical test is to ask for a proof that returns Euclid's prime.
+Suppose we want a proof that returns the same prime as Euclid's.
 On all \(1024\) subsets of the first ten primes, the default \(F\) agrees
 with \(E,E^+\). Goldbach disagrees on \(860\) inputs. The count compares
 \(\lpf(1+P)\) with the first absent prime in \(3,5,17,257\)
